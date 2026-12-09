@@ -3,6 +3,41 @@ import ComponentCreator from '@docusaurus/ComponentCreator';
 
 export default [
   {
+    path: '/docs/__docusaurus/debug',
+    component: ComponentCreator('/docs/__docusaurus/debug', 'e58'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/config',
+    component: ComponentCreator('/docs/__docusaurus/debug/config', '2ce'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/content',
+    component: ComponentCreator('/docs/__docusaurus/debug/content', '11b'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/globalData',
+    component: ComponentCreator('/docs/__docusaurus/debug/globalData', 'f13'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/metadata',
+    component: ComponentCreator('/docs/__docusaurus/debug/metadata', 'bff'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/registry',
+    component: ComponentCreator('/docs/__docusaurus/debug/registry', '830'),
+    exact: true
+  },
+  {
+    path: '/docs/__docusaurus/debug/routes',
+    component: ComponentCreator('/docs/__docusaurus/debug/routes', '13e'),
+    exact: true
+  },
+  {
     path: '/docs/calendar/',
     component: ComponentCreator('/docs/calendar/', '555'),
     exact: true
@@ -19,15 +54,15 @@ export default [
   },
   {
     path: '/docs/',
-    component: ComponentCreator('/docs/', 'b40'),
+    component: ComponentCreator('/docs/', '7cc'),
     routes: [
       {
         path: '/docs/',
-        component: ComponentCreator('/docs/', '88f'),
+        component: ComponentCreator('/docs/', 'cc5'),
         routes: [
           {
             path: '/docs/',
-            component: ComponentCreator('/docs/', '1d5'),
+            component: ComponentCreator('/docs/', '7ee'),
             routes: [
               {
                 path: '/docs/milestones',
@@ -122,6 +157,18 @@ export default [
               {
                 path: '/docs/minutes/minutes15',
                 component: ComponentCreator('/docs/minutes/minutes15', '824'),
+                exact: true,
+                sidebar: "minutesSidebar"
+              },
+              {
+                path: '/docs/minutes/minutes16',
+                component: ComponentCreator('/docs/minutes/minutes16', 'f07'),
+                exact: true,
+                sidebar: "minutesSidebar"
+              },
+              {
+                path: '/docs/minutes/minutes17',
+                component: ComponentCreator('/docs/minutes/minutes17', '9aa'),
                 exact: true,
                 sidebar: "minutesSidebar"
               },

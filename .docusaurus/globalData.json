@@ -81,6 +81,16 @@
               "sidebar": "minutesSidebar"
             },
             {
+              "id": "minutes/minutes16",
+              "path": "/docs/minutes/minutes16",
+              "sidebar": "minutesSidebar"
+            },
+            {
+              "id": "minutes/minutes17",
+              "path": "/docs/minutes/minutes17",
+              "sidebar": "minutesSidebar"
+            },
+            {
               "id": "minutes/minutes2",
               "path": "/docs/minutes/minutes2",
               "sidebar": "minutesSidebar"
