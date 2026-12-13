@@ -4,13 +4,14 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import TeamSection from '../components/TeamSection';
 import Waveform from '../components/Waveform';
+import {IconFlag, IconFile, IconCalendar} from '../components/Icons';
 import styles from './index.module.css';
 
 
 const highlights = [
-  {icon: '🚩', title: 'Milestones', description: 'Reports and slides for each phase of the project.', to: '/milestones'},
-  {icon: '📝', title: 'Minutes', description: 'Notes from every team meeting.', to: '/minutes'},
-  {icon: '📅', title: 'Calendar', description: 'Deadlines, events and the task list.', to: '/calendar'},
+  {Icon: IconFlag, title: 'Milestones', description: 'Reports and slides for each phase of the project.', to: '/milestones'},
+  {Icon: IconFile, title: 'Minutes', description: 'Notes from every team meeting.', to: '/minutes'},
+  {Icon: IconCalendar, title: 'Calendar', description: 'Deadlines, events and the task list.', to: '/calendar'},
 ];
 
 export default function Home() {
@@ -40,7 +41,7 @@ export default function Home() {
               {highlights.map((item) => (
                 <li key={item.title}>
                   <Link to={item.to} className={`card ${styles.highlight}`}>
-                    <span className={styles.icon} aria-hidden="true">{item.icon}</span>
+                    <span className={styles.icon} aria-hidden="true"><item.Icon width="22" height="22" /></span>
                     <Heading as="h3" className={styles.highlightTitle}>{item.title}</Heading>
                     <span className={styles.highlightText}>{item.description}</span>
                   </Link>

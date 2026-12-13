@@ -26,10 +26,14 @@
   --fill-strong: rgb(17 17 17 / 0.08);
   --accent-soft: rgb(229 72 35 / 0.08);
 
-  /* --- Typography --- */
-  --ifm-font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ifm-heading-font-family: 'Sora', 'Inter', system-ui, -apple-system, sans-serif;
-  --ifm-heading-font-weight: 700;
+  /* --- Typography (same as the app) --- */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-font-family-base: var(--font-sans);
+  --ifm-heading-font-family: var(--font-sans);
+  --ifm-font-family-monospace: var(--font-mono);
+  --ifm-heading-font-weight: 600;
+  --ifm-heading-line-height: 1.1;
   --ifm-line-height-base: 1.65;
 
   /*
@@ -138,6 +142,18 @@
   font-weight: 600;
 }
 
+/* Headings as in the app: weight 600, tight leading, -0.02em tracking */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 /* --- Buttons: orange always with ink text --- */
 .button.button--primary {
   --ifm-button-background-color: var(--c-accent);
@@ -152,9 +168,31 @@
 }
 
 /* --- Navbar: follows the theme --- */
+
+/* Brand gradient: the orange fades in and out, like the highlighted part of the waveform */
+:root {
+  --brand-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--c-accent) 30%,
+    var(--c-accent) 70%,
+    transparent 100%
+  );
+}
+
+/* Thin orange gradient line along the bottom edge of the navbar */
+.navbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: var(--brand-gradient);
+  pointer-events: none;
+}
+
 .navbar__brand .navbar__title {
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--fg);
 }
 
@@ -254,7 +292,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: var(--c-accent);
+  background: linear-gradient(90deg, var(--c-accent), transparent);
 }
 
 /* Only cards that are links lift on hover */
@@ -279,7 +317,6 @@ a.card:hover {
 /* --- Documentation pages --- */
 .theme-doc-markdown h1 {
   font-size: 2.1rem;
-  letter-spacing: -0.01em;
   margin-bottom: 1.5rem;
 }
 
@@ -331,6 +368,17 @@ a.card:hover {
   --ifm-footer-link-hover-color: var(--fg);
   --ifm-footer-title-color: var(--fg);
   --ifm-footer-background-color: var(--section-alt);
+  position: relative;
   color: var(--muted);
   border-top: 1px solid var(--line);
+}
+
+/* Same orange gradient line as the navbar, along the top edge */
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 2px;
+  background: var(--brand-gradient);
+  pointer-events: none;
 }

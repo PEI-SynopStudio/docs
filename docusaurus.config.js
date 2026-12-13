@@ -4,6 +4,15 @@ const config = {
   title: 'SynopStudio',
   favicon: 'images/p1-simbolo.png',
 
+  // Same fonts as the app frontend (Geist / Geist Mono, from Google Fonts)
+  headTags: [
+    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.googleapis.com'}},
+    {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous'}},
+  ],
+  stylesheets: [
+    'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap',
+  ],
+
 
   future: {
     v4: true, 
