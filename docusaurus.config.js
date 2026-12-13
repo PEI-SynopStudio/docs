@@ -53,6 +53,9 @@ const config = {
   ],
 
   themeConfig: {
+    // Preview image when a link to the site is shared (Open Graph / Twitter card)
+    image: 'images/social-card.png',
+
     colorMode: {
       defaultMode: 'dark',
       respectPrefersColorScheme: true,
