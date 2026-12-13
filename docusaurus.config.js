@@ -2,7 +2,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 const config = {
   title: 'SynopStudio',
-  favicon: 'images/logo.png',
+  favicon: 'images/p1-simbolo.png',
 
 
   future: {
@@ -60,7 +60,7 @@ const config = {
       title: 'SynopStudio',
       logo: {
         alt: 'SynopStudio Logo',
-        src: 'images/logo.png',   
+        src: 'images/p1-simbolo.png',
       },
       //style: 'dark',
       items: [

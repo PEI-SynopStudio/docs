@@ -1,6 +1,6 @@
 .heading {
   text-align: center;
-  color: var(--sy-on-dark);
+  color: var(--fg);
   margin: 0 0 1.5rem;
   font-size: 2.6rem;
 }
@@ -48,8 +48,8 @@
   justify-content: center;
   font-size: 1.8rem;
   font-weight: 700;
-  background: var(--ifm-color-primary-lightest);
-  color: var(--sy-navy);
+  background: var(--fill-strong);
+  color: var(--fg);
 }
 
 .name {
@@ -72,7 +72,7 @@
   margin: 0.15rem 0 0;
   font-size: 1rem;
   font-weight: 500;
-  color: var(--sy-blue);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
   margin: 0;
 }

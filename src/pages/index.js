@@ -1,9 +1,9 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import TeamSection from '../components/TeamSection';
+import Waveform from '../components/Waveform';
 import styles from './index.module.css';
 
 
@@ -14,8 +14,6 @@ const highlights = [
 ];
 
 export default function Home() {
-  const { siteConfig } = useDocusaurusContext();
-
   return (
     <Layout
       title="Home"
@@ -24,8 +22,9 @@ export default function Home() {
 
       <header className="hero hero--primary text--center" style={{ padding: '5rem 1rem' }}>
         <div className="container">
-          <Heading as="h1" className="hero__title" style={{ fontSize: '3.5rem' }}>
-            {siteConfig.title}
+          <Waveform />
+          <Heading as="h1" className={`hero__title ${styles.heroTitle}`} style={{ fontSize: '3.5rem' }}>
+            Synop<span className={styles.heroTitleLight}>Studio</span>
           </Heading>
           <p style={{ fontSize: '1.5rem', fontWeight: 500, marginTop: '-0.5rem' }}>
             PEI - Universidade de Aveiro
@@ -54,7 +53,7 @@ export default function Home() {
 
         <section className={styles.aboutSection}> 
           <div className="container">
-            <Heading as="h2" style={{ fontSize: '2.6rem', marginBottom: '1rem', textAlign: 'center', color: '#ffffff' }}>
+            <Heading as="h2" style={{ fontSize: '2.6rem', marginBottom: '1rem', textAlign: 'center' }}>
               About Us
             </Heading>
             <div className={styles.aboutText}>

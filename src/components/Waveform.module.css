@@ -1,0 +1,52 @@
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 64px;
+  margin: 0 auto 1.75rem;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.bar {
+  flex: none;
+  width: 5px;
+  height: calc(var(--h) * 100%);
+  border-radius: 999px;
+  background: var(--line-strong);
+  transform-origin: center;
+  animation: pulse 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  animation-delay: calc(var(--i) * -90ms);
+}
+
+/* Highlighted segments: the parts kept in the summary */
+.highlight {
+  background: var(--c-accent);
+}
+
+@keyframes pulse {
+  from {
+    transform: scaleY(0.65);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .wave {
+    gap: 3px;
+    height: 48px;
+  }
+
+  .bar {
+    width: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

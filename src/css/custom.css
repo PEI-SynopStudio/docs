@@ -1,27 +1,30 @@
 /**
- * SynopStudio theme — palette derived from the project logo
- * (indigo → cyan gradient on a deep navy background).
+ * SynopStudio theme — palette aligned with the app frontend
+ * (frontend/src/styles/global.css): ink, white, one orange accent
+ * and a green used only for "done" states.
+ *
+ * Only the four base colours are literal values; everything else is
+ * derived from them, so every surface follows the light/dark theme.
+ * Rule from the app: orange always carries #111 text/icons, never white.
  */
 
 :root {
-  /* --- Brand palette (from the SynopStudio logo) --- */
-  --sy-navy: #171634;
-  --sy-navy-dark: #100f26;
-  --sy-indigo: #5b64f0;
-  --sy-blue: #3f8be0;
-  --sy-cyan: #22d3c4;
-  --sy-gradient: linear-gradient(120deg, var(--sy-indigo) 0%, var(--sy-blue) 50%, var(--sy-cyan) 100%);
+  /* --- Base colours (same as the app) --- */
+  --c-white: #ffffff;
+  --c-ink: #111111;
+  --c-accent: #e54823;
+  --c-success: #17803f;
 
-  /* Text on the always-dark sections (About us, navbar, footer) */
-  --sy-on-dark: #ffffff;
-  --sy-on-dark-muted: rgba(255, 255, 255, 0.8);
-
-  /* Hero: light, airy version of the brand gradient for light mode */
-  --sy-hero-bg: linear-gradient(120deg, #eef1fe 0%, #e3f2fb 50%, #e3fbf8 100%);
-  --sy-hero-text: var(--sy-navy);
-  --sy-hero-title-fill: var(--sy-indigo);
-  --sy-hero-glow: radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.6), transparent 45%),
-                  radial-gradient(circle at 85% 80%, rgba(34, 211, 196, 0.15), transparent 55%);
+  /* --- Semantic tokens: light surface (default) --- */
+  --bg: var(--c-white);
+  --fg: var(--c-ink);
+  --muted: rgb(17 17 17 / 0.6);
+  --subtle: rgb(17 17 17 / 0.45);
+  --line: rgb(17 17 17 / 0.12);
+  --line-strong: rgb(17 17 17 / 0.24);
+  --fill: rgb(17 17 17 / 0.04);
+  --fill-strong: rgb(17 17 17 / 0.08);
+  --accent-soft: rgb(229 72 35 / 0.08);
 
   /* --- Typography --- */
   --ifm-font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -29,119 +32,177 @@
   --ifm-heading-font-weight: 700;
   --ifm-line-height-base: 1.65;
 
-  /* --- Infima overrides: teal/cyan family, closest single hue to the logo --- */
-  --ifm-color-primary: #1fb3ac;
-  --ifm-color-primary-dark: #1ca19b;
-  --ifm-color-primary-darker: #1a9791;
-  --ifm-color-primary-darkest: #157c77;
-  --ifm-color-primary-light: #29c7bf;
-  --ifm-color-primary-lighter: #37cdc6;
-  --ifm-color-primary-lightest: #5cd9d3;
+  /*
+   * --- Infima overrides ---
+   * Infima uses the primary colour as *text* (links, sidebar, TOC, pagination).
+   * Orange on white is only 3.98:1, so in light mode primary is ink and the
+   * accent appears on hover, focus, selection, indicators and buttons.
+   */
+  --ifm-color-primary: var(--c-ink);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--c-ink) 90%, black);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--c-ink) 85%, black);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--c-ink) 70%, black);
+  --ifm-color-primary-light: color-mix(in srgb, var(--c-ink) 90%, var(--c-white));
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--c-ink) 85%, var(--c-white));
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--c-ink) 70%, var(--c-white));
+
+  --ifm-background-color: var(--c-white);
+  --ifm-font-color-base: var(--c-ink);
+  --ifm-color-emphasis-100: color-mix(in srgb, var(--c-ink) 5%, var(--c-white));
+  --ifm-color-emphasis-200: color-mix(in srgb, var(--c-ink) 12%, var(--c-white));
+  --ifm-color-emphasis-300: color-mix(in srgb, var(--c-ink) 20%, var(--c-white));
+  --ifm-color-emphasis-600: color-mix(in srgb, var(--c-ink) 55%, var(--c-white));
+  --ifm-color-emphasis-700: color-mix(in srgb, var(--c-ink) 70%, var(--c-white));
+  --ifm-color-emphasis-800: color-mix(in srgb, var(--c-ink) 82%, var(--c-white));
+
+  /* Section and card contrast */
+  --section-alt: var(--ifm-color-emphasis-100);
+  --card-shadow: 0 0 0 1px var(--line), 0 1px 2px var(--line), 0 8px 24px var(--fill-strong);
+  --card-shadow-hover: 0 0 0 1px var(--line-strong), 0 2px 4px var(--line), 0 16px 32px var(--line);
 
   --ifm-code-font-size: 95%;
-  --ifm-navbar-background-color: var(--sy-navy-dark);
-  --ifm-footer-background-color: var(--sy-navy-dark);
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.5);
+  --ifm-navbar-background-color: var(--ifm-background-color);
+  --ifm-navbar-shadow: 0 1px 0 var(--line-strong);
+  --ifm-footer-background-color: var(--ifm-background-color);
+  --docusaurus-highlighted-code-line-bg: var(--fill-strong);
 
-  /* Sidebar: soft teal highlight for the active page */
-  --ifm-menu-color-background-active: rgba(31, 179, 172, 0.14);
-  --ifm-menu-color-background-hover: rgba(31, 179, 172, 0.07);
+  --ifm-menu-color-background-active: var(--fill-strong);
+  --ifm-menu-color-background-hover: var(--fill);
+
+  color-scheme: light;
 }
 
+/* Dark theme = the app's .surface-dark tokens */
 [data-theme='dark'] {
-  --ifm-color-primary: #22d3c4;
-  --ifm-color-primary-dark: #1fbdb0;
-  --ifm-color-primary-darker: #1db2a6;
-  --ifm-color-primary-darkest: #189289;
-  --ifm-color-primary-light: #3fdccf;
-  --ifm-color-primary-lighter: #55e0d4;
-  --ifm-color-primary-lightest: #8bebe2;
+  --bg: var(--c-ink);
+  --fg: var(--c-white);
+  --muted: rgb(255 255 255 / 0.6);
+  --subtle: rgb(255 255 255 / 0.45);
+  --line: rgb(255 255 255 / 0.14);
+  --line-strong: rgb(255 255 255 / 0.3);
+  --fill: rgb(255 255 255 / 0.05);
+  --fill-strong: rgb(255 255 255 / 0.1);
 
-  /* Violet-tinted surfaces so borders and cards match the navy palette */
-  --ifm-background-color: #221f47;
-  --ifm-background-surface-color: #2a2757;
-  --ifm-navbar-background-color: var(--sy-navy);
-  --ifm-footer-background-color: var(--sy-navy);
-  --ifm-color-emphasis-100: #2a2757;
-  --ifm-color-emphasis-200: #35316b;
-  --ifm-color-emphasis-300: #433f7d;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  /* Orange text on ink is 4.75:1, so here primary can be the accent */
+  --ifm-color-primary: var(--c-accent);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--c-accent) 90%, black);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--c-accent) 85%, black);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--c-accent) 70%, black);
+  --ifm-color-primary-light: color-mix(in srgb, var(--c-accent) 90%, var(--c-white));
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--c-accent) 85%, var(--c-white));
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--c-accent) 70%, var(--c-white));
 
-  --ifm-menu-color-background-active: rgba(34, 211, 196, 0.14);
-  --ifm-menu-color-background-hover: rgba(34, 211, 196, 0.08);
+  --ifm-background-color: var(--c-ink);
+  --ifm-background-surface-color: color-mix(in srgb, var(--c-white) 8%, var(--c-ink));
+  --ifm-font-color-base: var(--c-white);
+  --ifm-color-emphasis-100: color-mix(in srgb, var(--c-white) 5%, var(--c-ink));
+  --ifm-color-emphasis-200: color-mix(in srgb, var(--c-white) 10%, var(--c-ink));
+  --ifm-color-emphasis-300: color-mix(in srgb, var(--c-white) 14%, var(--c-ink));
+  --ifm-color-emphasis-600: color-mix(in srgb, var(--c-white) 55%, var(--c-ink));
+  --ifm-color-emphasis-700: color-mix(in srgb, var(--c-white) 70%, var(--c-ink));
+  --ifm-color-emphasis-800: color-mix(in srgb, var(--c-white) 82%, var(--c-ink));
+  --ifm-navbar-shadow: 0 1px 0 var(--line);
+
+  --card-shadow: 0 0 0 1px var(--line);
+  --card-shadow-hover: 0 0 0 1px var(--line-strong);
+
+  color-scheme: dark;
 }
 
-/* --- Accessibility: visible keyboard focus --- */
+/* --- Selection and keyboard focus (same as the app) --- */
+::selection {
+  background: var(--c-accent);
+  color: var(--c-ink);
+}
+
 :focus-visible {
-  outline: 2px solid var(--sy-cyan);
+  outline: 2px solid var(--c-accent);
   outline-offset: 2px;
 }
 
-/* --- Navbar (always dark, in both themes) --- */
-.navbar {
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+/* --- Links in page content: underlined, orange underline on hover --- */
+.markdown a:not(.button) {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.2em;
 }
 
-[data-theme='dark'] .navbar {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+.markdown a:not(.button):hover {
+  color: var(--ifm-color-primary);
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 2px;
 }
 
+/* Active TOC entry: in light mode it has the same colour as the text, so weight marks it */
+.table-of-contents__link--active {
+  font-weight: 600;
+}
+
+/* --- Buttons: orange always with ink text --- */
+.button.button--primary {
+  --ifm-button-background-color: var(--c-accent);
+  --ifm-button-border-color: var(--c-accent);
+  --ifm-button-color: var(--c-ink);
+}
+
+.button.button--primary:not(.button--outline):hover {
+  --ifm-button-background-color: var(--fg);
+  --ifm-button-border-color: var(--fg);
+  --ifm-button-color: var(--bg);
+}
+
+/* --- Navbar: follows the theme --- */
 .navbar__brand .navbar__title {
   font-weight: 700;
   letter-spacing: 0.02em;
-  background: var(--sy-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--fg);
 }
 
 .navbar__logo img {
-  border-radius: 6px;
+  border-radius: 22%;
 }
 
-.navbar .navbar__link,
-.navbar .navbar__item,
-.navbar .navbar__toggle {
-  color: #e3e8fc;
+/* On ink, the black symbol gets a thin ring, as in the dark version of the logo */
+[data-theme='dark'] .navbar__logo img {
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
-.navbar .navbar__link:hover,
-.navbar .navbar__link--active {
-  color: var(--sy-cyan);
+/* Hover and current page: orange underline (orange text would fail contrast on white) */
+.navbar__link {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dropdown menus keep the dark navbar look instead of turning white in light mode */
-.navbar .dropdown__menu {
-  background: var(--sy-navy);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.navbar__link:hover {
+  color: var(--fg);
+  text-decoration-color: var(--line-strong);
 }
 
-.navbar .dropdown__link {
-  color: #e3e8fc;
+.navbar__link--active,
+.navbar__link--active:hover {
+  color: var(--fg);
+  text-decoration-color: var(--c-accent);
 }
 
-.navbar .dropdown__link:hover,
-.navbar .dropdown__link--active {
-  background: rgba(34, 211, 196, 0.12);
-  color: var(--sy-cyan);
+/* Icon links (GitHub / Jira) in the navbar.
+   Desktop only: on mobile Infima hides navbar items and shows them in the sidebar. */
+@media (min-width: 997px) {
+  .navbar__item.navbar__link.github-link,
+  .navbar__item.navbar__link.jira-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
 }
 
-/* Icon links (GitHub / Jira) in the navbar */
-.navbar__item.navbar__link.github-link,
-.navbar__item.navbar__link.jira-link,
-a.navbar__link.github-link,
-a.navbar__link.jira-link {
+.menu__link.github-link,
+.menu__link.jira-link {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-/* Color mode toggle: navbar is always dark, so keep the icon light in both themes */
-.navbar button[class*='toggle'] svg,
-.navbar [class*='colorModeToggle'] svg,
-.navbar .clean-btn svg {
-  color: #ffffff;
-  fill: #ffffff;
 }
 
 .github-link::before,
@@ -150,7 +211,7 @@ a.navbar__link.jira-link {
   display: inline-block;
   width: 20px;
   height: 20px;
-  background-color: #ffffff;
+  background-color: currentColor;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -165,60 +226,27 @@ a.navbar__link.jira-link {
 }
 
 .jira-link::before {
-  background-color: #2684ff;
   -webkit-mask-image: url("https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/jira.svg");
   mask-image: url("https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/jira.svg");
 }
 
-/* --- Hero --- */
+/* --- Hero: follows the theme --- */
 .hero--primary {
-  background: var(--sy-hero-bg);
-  position: relative;
-  overflow: hidden;
+  --ifm-hero-background-color: var(--ifm-background-color);
+  --ifm-hero-text-color: var(--fg);
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 0%, var(--accent-soft), transparent 70%),
+    var(--ifm-background-color);
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
 }
 
-[data-theme='dark'] .hero--primary {
-  --sy-hero-bg: var(--sy-gradient);
-}
-
-.hero--primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--sy-hero-glow);
-  pointer-events: none;
-}
-
-[data-theme='dark'] .hero--primary::before {
-  --sy-hero-glow: radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.18), transparent 45%),
-                  radial-gradient(circle at 85% 80%, rgba(0, 0, 0, 0.25), transparent 55%);
-}
-
-.hero--primary .hero__title {
-  position: relative;
-  color: var(--sy-hero-title-fill);
-}
-
-[data-theme='dark'] .hero--primary .hero__title {
-  color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-}
-
-.hero--primary p {
-  position: relative;
-  color: var(--sy-hero-text);
-}
-
-[data-theme='dark'] .hero--primary p {
-  color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-}
-
-/* --- Cards: gradient bar on top (border-image would break the rounded corners) --- */
+/* --- Cards: orange bar on top (border-image would break the rounded corners) --- */
 .card {
   position: relative;
   overflow: hidden;
   background: var(--ifm-card-background-color);
+  box-shadow: var(--card-shadow);
 }
 
 .card::before {
@@ -226,17 +254,17 @@ a.navbar__link.jira-link {
   position: absolute;
   inset: 0 0 auto 0;
   height: 3px;
-  background: var(--sy-gradient);
+  background: var(--c-accent);
 }
 
 /* Only cards that are links lift on hover */
 a.card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 a.card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(34, 211, 196, 0.18);
+  box-shadow: var(--card-shadow-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -258,14 +286,14 @@ a.card:hover {
 .theme-doc-markdown h2 {
   margin-top: 2.5rem;
   padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-bottom: 1px solid var(--line);
 }
 
 .theme-doc-markdown blockquote {
   padding: 0.75rem 1rem;
-  border-left: 4px solid var(--sy-cyan);
+  border-left: 4px solid var(--c-accent);
   border-radius: 0 8px 8px 0;
-  background: var(--ifm-color-emphasis-100);
+  background: var(--fill);
   color: inherit;
 }
 
@@ -279,7 +307,7 @@ a.card:hover {
 }
 
 .theme-doc-markdown table thead tr {
-  background: var(--ifm-color-emphasis-100);
+  background: var(--fill);
 }
 
 /* Prev / next navigation */
@@ -287,12 +315,22 @@ a.card:hover {
   border-radius: 10px;
 }
 
+.pagination-nav__link:hover {
+  border-color: var(--c-accent);
+}
+
 /* Generated index pages (/milestones, /minutes) */
 .theme-doc-markdown + footer {
   margin-top: 3rem;
 }
 
-/* --- Footer --- */
-.footer--dark {
-  --ifm-footer-background-color: var(--sy-navy-dark);
+/* --- Footer: follows the theme --- */
+.footer {
+  --ifm-footer-color: var(--muted);
+  --ifm-footer-link-color: var(--fg);
+  --ifm-footer-link-hover-color: var(--fg);
+  --ifm-footer-title-color: var(--fg);
+  --ifm-footer-background-color: var(--section-alt);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
 }

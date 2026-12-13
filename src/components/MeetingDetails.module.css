@@ -5,7 +5,7 @@
   margin: 0 0 1.5rem;
   padding: 1rem 1.25rem;
   border: 1px solid var(--ifm-color-emphasis-300);
-  border-left: 4px solid var(--sy-cyan);
+  border-left: 4px solid var(--c-accent);
   border-radius: 8px;
   background: var(--ifm-color-emphasis-100);
 }
@@ -65,27 +65,22 @@
   font-weight: 600;
 }
 
+/* White on #17803F is 5.1:1 (AA) on both themes */
 .present .status {
-  background: rgba(34, 211, 196, 0.16);
-  color: #38b2ac;
+  background: var(--c-success);
+  color: var(--c-white);
 }
 
+/* No red in the palette: absent is a neutral badge */
 .absent .status {
-  background: rgba(224, 82, 82, 0.16);
-  color: #b3261e;
+  background: var(--fill-strong);
+  color: var(--muted);
 }
 
 .absent {
   color: var(--ifm-color-emphasis-700);
 }
 
-[data-theme='dark'] .present .status {
-  color: var(--ifm-color-primary-lighter);
-}
-
-[data-theme='dark'] .absent .status {
-  color: #ff9a94;
-}
 
 .nmec {
   margin-left: auto;

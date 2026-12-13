@@ -13,6 +13,7 @@
 
 .highlightsSection {
   padding: 4rem 0;
+  background: var(--section-alt);
 }
 
 .highlights {
@@ -55,18 +56,18 @@
 }
 
 .highlightText {
-  color: var(--ifm-color-emphasis-700);
+  color: var(--muted);
 }
 
 .about {
   padding: 4rem 0;
-  background: var(--sy-navy-dark);
-  color: var(--sy-on-dark-muted);
+  background: var(--fill);
+  color: var(--muted);
 }
 
 .aboutTitle {
   text-align: center;
-  color: var(--sy-on-dark);
+  color: var(--fg);
   font-size: 2.4rem;
   margin-bottom: 1.5rem;
 }
@@ -84,5 +85,16 @@
 
 .aboutSection {
   padding: 4rem 0;
-  background-color: var(--sy-navy-dark);
+  background-color: var(--ifm-background-color);
+  border-block: 1px solid var(--line);
+}
+
+/* Hero title as in the wordmark: "Synop" bold, "Studio" light and muted */
+.heroTitle {
+  letter-spacing: -0.02em;
+}
+
+.heroTitleLight {
+  font-weight: 400;
+  color: var(--muted);
 }
