@@ -373,6 +373,23 @@ a.card:hover {
   border-top: 1px solid var(--line);
 }
 
+/* Footer links (Terms, Privacy): orange underline on hover, as in the navbar */
+.footer__link-item {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer__link-item:hover {
+  text-decoration-color: var(--c-accent);
+}
+
+.footer__link-separator {
+  color: var(--subtle);
+}
+
 /* Same orange gradient line as the navbar, along the top edge */
 .footer::before {
   content: '';

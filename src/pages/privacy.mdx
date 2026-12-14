@@ -1,0 +1,76 @@
+---
+title: Privacy Policy
+description: Privacy Policy of SynopStudio.
+---
+
+# Privacy Policy
+
+These documents were defined in Milestone 3 (legal and regulatory requirements) and updated to match what the MVP implements. In its current version, SynopStudio is an academic project provided free of charge, without paid plans or billing data.
+
+:::info[Version]
+Version 1.0 · Effective from 1 November 2026 · Reviewed at least once a year.
+:::
+
+---
+
+How SynopStudio collects, uses and protects personal data, and the rights users have over it, under the General Data Protection Regulation (GDPR).
+
+### 1. Roles
+
+- **Controller** of account data: name, email, age group, settings, sessions and logs.
+- **Processor** of the content users upload: videos, supporting documents, transcripts and clips. The user who uploads a video is responsible for having the right to use it, including the personal data of the people who appear in it. This is why every project requires a licence and authorship confirmation.
+
+### 2. Data we collect and why
+
+| Data | Where it comes from | Purpose | Legal basis | Retention |
+| --- | --- | --- | --- | --- |
+| Name and email | Sign-up (or Google account, when the user signs in with Google) | Authentication, account notices, abuse handling | Contract | While the account exists |
+| Password | Sign-up | Authentication; managed by the identity provider (Keycloak) and stored only as a salted hash, never by the application | Contract | While the account exists |
+| Age group | Sign-up | Compliance with the minimum age of the Terms | Contract | While the account exists |
+| Videos or links (may include the faces and voices of third parties) | Project | Transcription and clip generation | Contract | Until the project or the account is deleted |
+| Supporting documents | Project | Context for the project | Contract | Until the project or the account is deleted |
+| Project metadata (title, authorship, speakers, licence, description) | Project | Licence verification and context for the AI | Contract | Until the project or the account is deleted |
+| Transcripts, speaker labels and names, clips and rendered files | Generated | Editing, review and traceability | Contract | Until the project or the account is deleted |
+| Notification preference (email on or off) | Settings | Optional email when a transcription or clip generation finishes | Contract | While the account exists |
+| Session cookie, IP address and browser | Sign-in | Security of the session | Legitimate interest | Until the session ends (at most 7 days) |
+| Audit log of AI recommendations and user changes | Generated | Editorial accountability and traceability | Legitimate interest and legal claims (Art. 6(1)(f), Art. 17(3)(e)) | 12 months, pseudonymised |
+
+We do not sell personal data, and we do not use it for advertising or to train AI models.
+
+### 3. Anonymisation and pseudonymisation
+
+- Video content cannot realistically be anonymised, because faces and voices remain identifiable. It is protected through access control and encryption instead.
+- The audit log stores a hash of the user's ID instead of their email or name, and the hash is never shown in the interface.
+- Speaker identification only labels who speaks when within one video. The voice embeddings used by the model are never stored, never compared across videos or users, and are not used to identify a person.
+- Transcripts of political content may reveal political opinions (Art. 9 GDPR). They are used only for the user's own project.
+
+### 4. Who processes the data
+
+- **AI processing stays on our server.** Transcription, speaker identification and the language model run on the project's own server, with open models. No video, transcript or prompt is sent to an external AI provider.
+- **Google**, only when the user chooses to sign in with Google: Google confirms the identity and shares the name and email.
+- **Email provider**, only for users who turn on email notifications: their email address and the notification content.
+- **External video platforms** (YouTube, Vimeo), when a video is imported by link: the platform processes the request under its own terms and privacy policy.
+
+### 5. Your rights
+
+Under the GDPR, users have the right to access, rectify and erase their data, to restrict or object to processing, and to data portability.
+
+- **Erasure.** Users can delete a single project, or their whole account, from Settings. Deleting a project removes its videos, documents, transcripts, speaker data, clips and rendered files. Deleting the account deletes all its projects and removes the account from the identity provider, and asks for the password again. Only the audit records described above are kept, for 12 months.
+- **Access and portability.** Users can download their approved clips with their subtitles (WebVTT) and metadata (JSON).
+- **Rectification.** Users can correct their transcripts and speaker names at any time.
+- Requests are answered within one month (Art. 12(3) GDPR). Users can also lodge a complaint with the Portuguese data protection authority (CNPD) or the authority of their country of residence.
+
+### 6. Security
+
+- **Encryption in transit:** every connection goes through HTTPS (TLS 1.2 at least, TLS 1.3 preferred); plain HTTP is redirected.
+- **Encryption at rest:** videos, documents, transcripts and clips are stored encrypted.
+- **Authentication:** handled by Keycloak, with a password policy and temporary lockout after repeated failed sign-ins. The browser holds only an httpOnly session cookie, never a token.
+- **Access control:** a project and its media can only be accessed by its owner. Media files are served only through signed links that expire.
+
+### 7. Minors
+
+Users between 13 and 18 years old may only use the service with the authorization of a parent or legal guardian. Users under 13 cannot create an account.
+
+### 8. Changes to this policy
+
+Changes that alter the purposes or categories of data processed are communicated to users before they take effect. Each version is numbered and dated, and previous versions remain available.

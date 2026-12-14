@@ -1,0 +1,84 @@
+---
+title: User Stories
+sidebar_label: User Stories
+description: User stories of SynopStudio
+---
+
+# User Stories
+
+The user stories are grouped by the same functional modules as the functional requirements. Each one names the functional requirement it belongs to.
+
+## Module 1: Project Management, Licensing and Source Ingestion
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US01 | FR01 | As a Content Creator, I want to create a project by registering the title, authorship, speakers, date and license of the video, so that its origin and usage permission are documented. |
+| US02 | FR01 | As an Administrator, I want no video to be processed without confirmation of authorship and license, so that the platform complies with copyright rules. |
+| US03 | FR02 | As a Content Creator, I want to upload a long video directly from my computer, so that I can work with recordings that only exist locally. |
+| US04 | FR02 | As a Content Creator, I want to import a video from an authorized link, so that I do not have to download the recording and upload it again. |
+| US05 | FR02 | As a Content Creator, I want to specify the time range to import, so that I only process the relevant part of a session that lasts several hours. |
+| US06 | FR02 | As a Content Creator, I want to follow the processing progress without the interface being blocked, so that I can do other things while I wait. |
+| US07 | FR02 | As a Content Creator, I want to receive a clear message when a video is rejected (no audio, corrupted file or invalid link), so that I know what to fix. |
+| US08 | FR03 | As a Content Creator, I want to attach slides, papers or glossaries to the project, so that the transcription gets the specialized terminology right. |
+
+## Module 2: Multimodal Processing and AI Transcription
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US09 | FR04 | As a Content Creator, I want a transcript in Portuguese with every sentence and word linked to its moment in the video, so that I can quickly locate and check any passage. |
+| US10 | FR05 | As a Content Creator, I want the transcript to identify who is speaking at each moment, so that I can select only the contributions of one person. |
+| US11 | FR05 | As a Content Creator, I want to correct the name assigned to each speaker, so that no statement is attributed to the wrong person. |
+| US12 | FR06 | As a Content Creator, I want technical terms to be corrected based on the attached documents, so that I spend less time fixing the transcript by hand. |
+
+## Module 3: Semantic Segmentation and Natural Language Search
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US13 | FR07 | As a Content Creator, I want to see the video divided by topics, scenes and interventions, so that I can navigate a long recording without watching all of it. |
+| US14 | FR08 | As a Content Creator, I want to search the content using natural language, so that I can find a subject without knowing the exact words that were said. |
+
+## Module 4: Intelligent Clip Proposal and Synthesis
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US15 | FR09 | As a Content Creator, I want to set the theme, audience, duration and format before generating clips, so that the proposals fit my goal and the target social network. |
+| US16 | FR10 | As a Content Creator, I want to receive several proposals for short clips that make sense on their own, so that I do not have to look for the best moments manually. |
+| US17 | FR10 | As a Content Creator, I want to know why each clip was proposed, so that I can decide whether to trust the selection. |
+| US18 | FR11 | As a Content Creator, I want each clip to show the intervals of the original video it was taken from, so that I can check the context before approving it. |
+| US19 | FR11 | As a Content Creator, I want to be warned when a cut removes necessary context, so that I do not publish an excerpt that gives the wrong idea. |
+
+## Module 5: Workspace Editing and Human Editorial Control
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US20 | FR12 | As a Content Creator, I want to edit the video by deleting or highlighting text in the transcript, so that I can adjust the cuts without learning how to use a video editor. |
+| US21 | FR12 | As a Content Creator, I want to adjust the start and end points, reorder or reject segments and see a preview, so that I have precise control over the result. |
+| US22 | FR13 | As a Content Creator, I want passages with low confidence to be visually highlighted, so that I can focus my review where the risk of error is highest. |
+| US23 | FR14 | As a Content Creator, I want the video to be reframed automatically while keeping the speaker in frame, so that I get a vertical video without reframing it by hand. |
+| US24 | FR15 | As a Content Creator, I want no clip to be exported without my explicit approval, so that nothing is published in my name without my review. |
+| US25 | FR15 | As a Content Creator, I want the system to prevent quotes that do not exist in the recording, so that nobody is quoted as saying something they did not say. |
+
+## Module 6: Textual Synthesis, Motion Overlays and Media Rendering
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US26 | FR16 | As a Content Creator, I want to receive suggestions for the title, description and keywords, so that publishing is faster. |
+| US27 | FR16 | As a Content Creator, I want all text generated by AI to be labeled as such, so that I know what I need to validate. |
+| US28 | FR17 | As a Content Creator, I want clips to be rendered with synchronized subtitles, so that they can be understood without sound. |
+
+## Module 7: Export Packaging and Editorial Accountability
+
+| ID | FR | User story |
+| --- | --- | --- |
+| US29 | FR19 | As a Content Creator, I want to export each clip in the right format for each social network, so that I do not have to convert or resize it afterwards. |
+| US30 | FR18 | As a Content Creator, I want to consult the history of automatic decisions and of my own changes for each clip, so that I can show how the final version was reached. |
+| US31 | FR18 | As an Administrator, I want to consult the audit logs of the platform, so that I can verify compliance with the privacy and moderation rules. |
+
+## User stories without a functional requirement
+
+| ID | User story |
+| --- | --- |
+| US32 | As a Viewer, I want to open the link of a clip and see the exact moment in the original recording, so that I can confirm that the meaning was not changed. |
+| US33 | As a Content Creator, I want to share a clip only with invited people, so that private recordings are not accessible to third parties. |
+| US34 | As a Content Creator, I want to delete a project and all its associated data, so that my recordings are not kept after I am done. |
+| US35 | As an Administrator, I want to manage user accounts and configure the moderation rules, so that I can control who uses the platform and how. |

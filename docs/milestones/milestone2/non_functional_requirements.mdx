@@ -1,0 +1,51 @@
+---
+title: Non-Functional Requirements
+sidebar_label: Non-Functional Requirements
+description: Non-functional requirements of SynopStudio, with their measurable targets (MS2 Elaboration)
+---
+
+# Non-Functional Requirements
+
+## Performance and Efficiency
+
+| ID | Requirement |
+| --- | --- |
+| NFR-P1 | The system shall process long-form videos asynchronously, so that users are not blocked while transcription, segmentation and clip generation run, keeping UI actions under 200 ms and job submission under 5 s. |
+| NFR-P2 | The system shall automate the lengthiest steps (highlight detection, cutting, captioning, reframing) to reduce manual turnaround time by at least 80%, producing publishable clips from a 1-hour recording in 15 minutes or less. |
+| NFR-P3 | The system shall support efficient identification of relevant segments and speakers within long-form videos up to 4 hours, without requiring full manual review, in 5 minutes or less per hour of footage. |
+| NFR-P4 | Clip generation shall support configurable durations between 5 s and 180 s (default 15–60 s), allowing the AI to propose clips within user-defined length limits. |
+
+## Accuracy and Reliability
+
+| ID | Requirement |
+| --- | --- |
+| NFR-A1 | Transcription shall be synchronized and timestamped at word level with ±100 ms accuracy, linking each phrase to its original instance in the recording. |
+| NFR-A2 | The system shall support context file integration (e.g. slides, related articles) to improve transcription accuracy by at least 20% relative WER and dedicated terminology. |
+| NFR-A3 | The system shall distinguish between speakers with at least 90% accuracy for up to 6 speakers, including cases where participants have similar vocal profiles, and allow manual correction when automatic identification fails. |
+| NFR-A4 | Every generated clip shall be traceable to its exact source location in the original recording with ±100 ms precision, so users can verify the excerpt against the original. |
+| NFR-A5 | AI-generated titles and descriptions shall not attribute to speakers statements they did not make; outputs must remain faithful to the source content, with zero fabricated quotes. |
+
+## Usability and Accessibility
+
+| ID | Requirement |
+| --- | --- |
+| NFR-U1 | Users shall be able to review and edit video directly from the synchronized transcription, with seek latency under 300 ms and edits applied in under 1 s. |
+| NFR-U2 | Users shall be able to search content by topic using natural language and select segments for clip generation, with responses under 2 s and at least 85% top-5 relevance. |
+| NFR-U3 | The system shall explain or make visible why each excerpt was chosen, providing at least one rationale for 100% of clips proposed by AI, so users understand the editorial decision. |
+
+## Maintainability and Modularity
+
+| ID | Requirement |
+| --- | --- |
+| NFR-M1 | The architecture shall be modular, allowing components (transcription, LLM, captioning, reframing) to be replaced or upgraded independently across at least 5 deployable modules. |
+| NFR-M2 | The system shall expose a documented API, covering at least 95% of endpoints with OpenAPI 3.x, for integration and extension. |
+| NFR-M3 | LLM modules shall be open and swappable across at least 2 providers via configuration only, avoiding lock-in to a single provider. |
+| NFR-M4 | The system shall be extensible to support new platforms, aspect ratios and languages, adding a new aspect ratio in 1 day or less and a new language in 3 days or less. |
+
+## Security, Privacy and Ethics
+
+| ID | Requirement |
+| --- | --- |
+| NFR-S1 | The system shall preserve content integrity, ensuring 100% of published clips trace to source timestamps with zero altered quotes, so published clips reflect what was actually said (misinformation prevention). |
+| NFR-S2 | The system shall handle user-uploaded videos and context files (slides, articles) securely with TLS 1.3 in transit and AES-256 at rest, enforce licence confirmation on 100% of projects, and respect copyright and ownership. |
+| NFR-S3 | The system shall be transparent about AI-generated decisions (traceability and explainability), exposing rationale and source references for 100% of AI decisions and retaining audit logs for at least 12 months, to support informed editorial control. |

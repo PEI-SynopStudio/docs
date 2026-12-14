@@ -137,6 +137,10 @@ const config = {
     
   footer: {
     //style: 'dark',
+    links: [
+      {label: 'Terms and Conditions', to: '/terms'},
+      {label: 'Privacy Policy', to: '/privacy'},
+    ],
     copyright: `Copyright © 2026/2027 SynopStudio - Universidade de Aveiro`,
   },
   prism: {
