@@ -8,15 +8,15 @@ description: Functional requirements FR01–FR19 of SynopStudio, grouped by modu
 
 The functional requirements are grouped into coherent functional modules, following software engineering best practices. They were specified in Milestone 2 and refined with what the MVP (Milestone 4) implements. Each requirement states its status in the MVP:
 
-:::tip[Implemented]
+:::tip[Done]
 The MVP covers the requirement and its acceptance criteria.
 :::
 
-:::warning[Partially implemented]
+:::warning[Partial]
 The MVP covers part of it; the rest is listed under *Not yet implemented*.
 :::
 
-:::note[Planned]
+:::note[Not Started]
 Not in the MVP; kept on the roadmap.
 :::
 
@@ -24,46 +24,46 @@ Not in the MVP; kept on the roadmap.
 
 ### FR01 – Metadata, Authorship and Licensing Registration
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description and inputs.** The platform must allow users to create a new project by registering mandatory metadata: video title, authorship, speakers (people participating in the video), recording date, a licence (Creative Commons, institutional permission, public political debate broadcast rights) and a copyright notice. Optional project settings: a description, the language of the recording (pt-PT, English or Spanish), the target aspect ratio and the subtitle style.
+**Description and inputs:** The platform must allow users to create a new project by registering mandatory metadata: video title, authorship, speakers (people participating in the video), recording date, a licence (Creative Commons, institutional permission, public political debate broadcast rights) and a copyright notice. Optional project settings: a description, the language of the recording (Portuguese-PT, English or Spanish), the target aspect ratio and the subtitle style.
 
-**Processing pipeline and business rules.** The system must enforce explicit confirmation of copyright ownership and usage authorization before processing can begin. Licence and authorship are confirmed once, when the project is created, and cannot be changed afterwards. Metadata is permanently associated with the project record for institutional auditing and regulatory compliance, and the creation is recorded in the audit log (FR18). Each project belongs to the account that created it; no other user can read or change it.
+**Processing pipeline and business rules:** The system must enforce explicit confirmation of copyright ownership and usage authorization before processing can begin. Licence and authorship are confirmed once, when the project is created, and cannot be changed afterwards. Metadata is permanently associated with the project record for institutional auditing and regulatory compliance, and the creation is recorded in the audit log (FR18). Each project belongs to the account that created it; no other user can read or change it.
 
-**Output.** Persisted project record with a unique identifier and compliance metadata.
+**Output:** Persisted project record with a unique identifier and compliance metadata.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - The AI pipeline cannot be triggered without valid licence selection and authorship confirmation.
 
 ### FR02 – Multi-Source Long-Form Video Ingestion
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must ingest long-form video recordings such as academic lectures, conferences, seminars, political debates and streams, through either direct file upload or authorized external links (YouTube, Vimeo). The system must validate formats, verify media integrity, extract the audio track and process the media asset asynchronously in the background.
+**Description:** The platform must ingest long-form video recordings such as academic lectures, conferences, seminars, political debates and streams, through either direct file upload or authorized external links (YouTube, Vimeo). The system must validate formats, verify media integrity, extract the audio track and process the media asset asynchronously in the background.
 
-**Inputs.**
+**Inputs:**
 - **Direct file upload:** video files in standard container formats (MP4, MOV, MKV, WebM, AVI), encoded with common video codecs (H.264/AVC, H.265/HEVC, VP9, AV1) and audio streams (AAC, MP3, Opus, PCM).
 - **Remote link:** a valid HTTP/HTTPS URL of an authorized online video on an allowed domain (YouTube and Vimeo by default, configurable). Link import is only for videos the creator owns or is authorized to use.
 - The unique project identifier generated in FR01.
 - Optional start and end timecodes, to ingest only part of a long session.
 
-**Processing pipeline and business rules.**
-1. **Source parsing and input routing.** Via direct upload, the browser checks the file extension, MIME type and size, and sends the file in chunks; an interrupted upload resumes from the missing chunks, and the server checks every chunk before completing it. Via remote link, the server validates the URL syntax and domain, reads the video's metadata without downloading it, accepts only public or unlisted videos, and checks the duration (at most 4 hours by default) and the time range.
-2. **Media stream retrieval.** Uploaded chunks are written to object storage (SeaweedFS) as a multipart upload. For links, an asynchronous ingestion worker downloads the audio and a video stream up to 1080p with the yt-dlp Python API, without manual client downloads.
-3. **Container and stream integrity inspection.** The worker inspects the media with PyAV: file headers, corrupted packets, variable frame rate and the presence of at least one decodable audio track. Silent or unreadable files are rejected, and the project status changes to "Ingestion Failed" with an explicit error.
-4. **Audio extraction and normalization.** The audio stream is converted to a 16 kHz, 16-bit mono PCM WAV file for the transcription models, and a waveform is generated for the player.
-5. **Visual proxy and keyframe generation.** A 720p H.264 proxy video, with a keyframe every 2 seconds, and a keyframe index are generated for responsive playback in the browser.
-6. **Metadata persistence and asynchronous dispatch.** Technical metadata is saved to the database (duration, dimensions, aspect ratio, frame rate, audio sample rate, source URL or original file name). The system marks the ingestion as complete and publishes an event on the message broker (RabbitMQ) that allows the transcription to start.
+**Processing pipeline and business rules:**
+1. **Source parsing and input routing:** Via direct upload, the browser checks the file extension, MIME type and size, and sends the file in chunks; an interrupted upload resumes from the missing chunks, and the server checks every chunk before completing it. Via remote link, the server validates the URL syntax and domain, reads the video's metadata without downloading it, accepts only public or unlisted videos, and checks the duration (at most 4 hours by default) and the time range.
+2. **Media stream retrieval:** Uploaded chunks are written to object storage (SeaweedFS) as a multipart upload. For links, an asynchronous ingestion worker downloads the audio and a video stream up to 1080p with the yt-dlp Python API, without manual client downloads.
+3. **Container and stream integrity inspection:** The worker inspects the media with PyAV: file headers, corrupted packets, variable frame rate and the presence of at least one decodable audio track. Silent or unreadable files are rejected, and the project status changes to "Ingestion Failed" with an explicit error.
+4. **Audio extraction and normalization:** The audio stream is converted to a 16 kHz, 16-bit mono PCM WAV file for the transcription models, and a waveform is generated for the player.
+5. **Visual proxy and keyframe generation:** A 720p H.264 proxy video, with a keyframe every 2 seconds, and a keyframe index are generated for responsive playback in the browser.
+6. **Metadata persistence and asynchronous dispatch:** Technical metadata is saved to the database (duration, dimensions, aspect ratio, frame rate, audio sample rate, source URL or original file name). The system marks the ingestion as complete and publishes an event on the message broker (RabbitMQ) that allows the transcription to start.
 
-**Outputs.**
+**Outputs:**
 - Original media and normalized audio stored in object storage, encrypted at rest.
 - Technical profile of the media (duration, resolution, container, codecs).
 - Video proxy, waveform and keyframe index, played in the browser through signed temporary links.
 - Real-time progress pushed to the user interface over a WebSocket, step by step, with a cancel button.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Direct upload accepts and processes MP4, MOV, MKV and WebM files without data corruption.
 - Submitting a valid YouTube URL automatically downloads and stages the media without manual user intervention.
 - Video ingestion and audio extraction run asynchronously, without blocking or timing out the user interface.
@@ -71,178 +71,184 @@ Not in the MVP; kept on the roadmap.
 
 ### FR03 – Ingestion of Authorized Auxiliary Context Documents
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description and inputs.** The platform must allow users to attach authorized auxiliary context files, such as scientific papers, presentation slides, political debate briefing notes or technical glossaries, to guide transcription accuracy and disambiguate specialized terminology. Documents must be in PDF, PPTX, DOCX or TXT format, up to 50 MB each.
+**Description and inputs:** The platform must allow users to attach authorized auxiliary context files, such as scientific papers, presentation slides, political debate briefing notes or technical glossaries, to guide transcription accuracy and disambiguate specialized terminology. Documents must be in PDF, PPTX, DOCX or TXT format, up to 50 MB each.
 
-**Processing pipeline and business rules.** The system checks the extension, file name and size of each document, stores it in object storage with the project, lists it with the project and lets the user remove it. Adding and removing a document are recorded in the audit log (FR18).
+**Processing pipeline and business rules:** The system checks the extension, file name and size of each document, stores it in object storage with the project, lists it with the project and lets the user remove it. Adding and removing a document are recorded in the audit log (FR18).
 
-**Outputs.** Stored documents associated with the project.
+**Outputs:** Stored documents associated with the project.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Only PDF, PPTX, DOCX and TXT files within the size limit are accepted; other files are rejected with a descriptive message.
 
-**Not yet implemented.** Extracting the text, headings, speaker bios and acronyms of the documents, and building the per-project lexicon used by the transcription (FR06) and the LLM prompts.
+**Not yet implemented:** Extracting the text, headings, speaker bios and acronyms of the documents, and building the per-project lexicon used by the transcription (FR06) and the LLM prompts.
 
 ## Module 2: Multimodal Processing and AI Transcription
 
 ### FR04 – Synchronized Audio Transcription and Time Alignment
 
-:::tip[Status: Implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must convert spoken dialogue into synchronized, timestamped text at both sentence and word level, natively supporting European Portuguese with an open, decoupled architecture designed to accommodate additional languages.
+**Description:** The platform must convert spoken dialogue into synchronized, timestamped text at both sentence and word level, natively supporting European Portuguese with an open, decoupled architecture designed to accommodate additional languages.
 
-**Inputs.**
+**Inputs:**
 - Normalized 16 kHz mono PCM WAV audio track generated during ingestion.
 - Language of the project (default: European Portuguese).
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. The user starts the transcription of an ingested project; the API queues the job and a speech worker processes it asynchronously.
 2. The speech worker transcribes the audio with faster-whisper (large-v3-turbo, on CPU), with voice activity detection to skip silence.
 3. Each word is aligned to the audio with a wav2vec2 model for the language, which gives word-level start and end times.
 4. Each word keeps a confidence score, used to highlight uncertain words (FR13).
 5. The transcript is stored as a document in object storage and its words in the database; the progress of each step is pushed to the user interface.
 
-**Outputs.**
+**Outputs:**
 - Transcript with segments and words, each with its start and end time in seconds of the original recording and its confidence.
 - Sentences numbered from the words, used by the clip generation (FR10) and shown by the transcript API.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Every word of the transcript has a start and end time in the original recording.
 - The transcription runs asynchronously, with its progress shown, and can be cancelled.
 
+**Not yet implemented:** Other languages and acoustic profiles.
+
 ### FR05 – Speaker Identification and Voice Turn Attribution
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must partition the audio according to the speakers (who spoke when) and attribute each speech turn to a speaker, in recordings with several participants. The user can name each speaker.
+**Description:** The platform must partition the audio according to the speakers (who spoke when) and attribute each speech turn to a speaker, in recordings with several participants. The user can name each speaker.
 
-**Inputs.**
+**Inputs:**
 - Normalized audio track and the words of the transcript (FR04).
 - Optional hint of the number of speakers, from the speakers registered in the project (FR01).
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. In the diarization step of the transcription job, the speech worker runs the open pyannote model (`speaker-diarization-community-1`) on the audio. The speaker embeddings are never stored.
 2. The model's labels are renumbered by first appearance (`SPEAKER_01`, `SPEAKER_02`, …).
 3. Each word gets the speaker whose turn it overlaps most, or the nearest turn within half a second.
 4. If the model cannot be loaded or fails, the transcript is kept without speakers and marked as such, instead of failing the whole job.
 5. The user can give each speaker a name; names are unique within a transcript. A rename changes only the name, never the times, the stored files or the clips, and is recorded in the audit log (FR18).
 
-**Outputs.**
+**Outputs:**
 - Speaker label of each word, the list of speakers with their names, and the diarization status of the transcript.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Each word of a diarized transcript has a speaker, and the transcript is grouped into speaker turns in the interface.
 - Renaming a speaker shows the new name everywhere and is recorded in the audit log.
 
+**Not yet implemented:** Measuring the diarization accuracy.
+
 ### FR06 – Terminology Refinement Using Document Context
 
-:::note[Status: Planned]
+:::note[Status: Not Started]
 :::
 
-**Description.** The platform must refine the transcription output by comparing ambiguous or low-confidence words against the specialized vocabulary extracted from the auxiliary context documents (FR03), such as academic articles, presentation slides, debate dossiers or legislative agendas, so that technical terminology, political entities and acronyms are accurately represented.
+**Description:** The platform must refine the transcription output by comparing ambiguous or low-confidence words against the specialized vocabulary extracted from the auxiliary context documents (FR03), such as academic articles, presentation slides, debate dossiers or legislative agendas, so that technical terminology, political entities and acronyms are accurately represented.
 
-**Current alternative in the MVP.** The user corrects any word of the transcript by hand (FR13). A correction changes only the word's text, never its time or position, and is recorded in the audit log (FR18).
+**Current alternative in the MVP:** The user corrects any word of the transcript by hand (FR13). A correction changes only the word's text, never its time or position, and is recorded in the audit log (FR18).
 
 ## Module 3: Semantic Segmentation and Natural Language Search
 
 ### FR07 – Structural Segmentation by Topics, Scenes and Interventions
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must partition long recordings into coherent thematic and structural units, by analysing semantic shifts, visual scene changes and speaker transitions.
+**Description:** The platform must partition long recordings into coherent thematic and structural units, by analysing semantic shifts, visual scene changes and speaker transitions.
 
-**Inputs.** The numbered sentences of the transcript (FR04).
+**Inputs:** The numbered sentences of the transcript (FR04).
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. In the clip proposal job (FR10), the sentences are sent to the LLM in overlapping windows; the LLM returns, for each topic, only its first and last sentence numbers, a title and a short summary.
 2. The windows are joined so that the topics cover the whole transcript with no gaps or overlaps; a topic shorter than the minimum duration is joined to its shorter neighbour.
 3. Words and times always come from the transcript, never from the LLM.
 
-**Outputs.** Topics of the recording, each with its title, summary, sentence range and times, stored with the job and available through the API.
+**Outputs:** Topics of the recording, each with its title, summary, sentence range and times, stored with the job and available through the API.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - The topics cover the whole transcript, with no gaps and no overlaps.
 
-**Not yet implemented.** Segmentation by visual scene changes, and a page to browse the recording by topics.
+**Not yet implemented:** Segmentation by visual scene changes and by speaker interventions, and a page to browse the recording by topics.
 
 ### FR08 – Natural Language Semantic Search
 
-:::note[Status: Planned]
+:::note[Status: Not Started]
 :::
 
-**Description.** The platform must allow users to query the recording, its transcript and its topics with free-text queries in natural language, retrieving relevant moments by meaning rather than by exact keywords.
+**Description:** The platform must allow users to query the recording, its transcript and its topics with free-text queries in natural language, retrieving relevant moments by meaning rather than by exact keywords.
 
-**Current alternative in the MVP.** The user can set a subject when generating clips (FR09); the proposals are then judged against that subject.
+**Current alternative in the MVP:** The user can set a subject when generating clips (FR09); the proposals are then judged against that subject.
 
 ## Module 4: Intelligent Clip Proposal and Synthesis
 
 ### FR09 – Summarization and Output Configuration
 
-:::tip[Status: Implemented]
+:::warning[Status: Partial]
 :::
 
-**Description and inputs.** The platform must allow the user to define the parameters of clip generation before it starts:
+**Description and inputs:** The platform must allow the user to define the parameters of clip generation before it starts:
 - duration range of each clip, between 5 s and 180 s (default 15–60 s);
 - optional subject (thematic focus), suggested from the project's description when it fits;
 - optional target audience;
 - output format (16:9 or 9:16).
 
-**Processing pipeline and business rules.** The options are validated by the API and sent with the clip proposal job. The subject and audience are passed to the LLM as data, never as instructions. Generation can only start once the project has a transcript; until then, the page explains why it has to wait.
+**Processing pipeline and business rules:** The options are validated by the API and sent with the clip proposal job. The subject and audience are passed to the LLM as data, never as instructions. Generation can only start once the project has a transcript; until then, the page explains why it has to wait.
 
-**Outputs.** A clip proposal job with the chosen options.
+**Outputs:** A clip proposal job with the chosen options.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Durations outside 5–180 s, or with the minimum above the maximum, are rejected with a descriptive message.
+
+**Not yet implemented:** The chosen format has no effect, since both formats are always rendered.
 
 ### FR10 – Automated Clip Generation Focused on Rigor
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must automatically generate candidate clips that prioritize rigour, argumentative coherence and informational completeness, treating viral engagement as secondary. Each proposal states why it was selected.
+**Description:** The platform must automatically generate candidate clips that prioritize rigour, argumentative coherence and informational completeness, treating viral engagement as secondary. Each proposal states why it was selected.
 
-**Inputs.** A snapshot of the transcript (FR04, FR05) and the options of FR09.
+**Inputs:** A snapshot of the transcript (FR04, FR05) and the options of FR09.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. **Topics** (FR07).
-2. **Subject criterion.** With a subject, the LLM describes once what counts as on-subject and what does not.
-3. **Candidates.** For each topic, the LLM proposes at most 3 candidate clips as sentence ranges, each with a title and a reason; with a subject, it also rates the relevance of each one, and candidates below the minimum relevance are discarded as off-subject.
+2. **Subject criterion:** With a subject, the LLM describes once what counts as on-subject and what does not.
+3. **Candidates:** For each topic, the LLM proposes at most 3 candidate clips as sentence ranges, each with a title and a reason; with a subject, it also rates the relevance of each one, and candidates below the minimum relevance are discarded as off-subject.
 4. **Validation** (FR11).
-5. **Rating and ranking.** The LLM rates each validated clip from 1 to 5 on several criteria (including the match to the subject, when there is one) with a reason; the clips are scored with configurable weights, and the best 10 are kept.
+5. **Rating and ranking:** The LLM rates each validated clip from 1 to 5 on several criteria (including the match to the subject, when there is one) with a reason; the clips are scored with configurable weights, and the best 10 are kept.
 6. The LLM only returns sentence numbers, never clip text or times. Every LLM reply is checked against a schema and retried with feedback when invalid.
 7. The LLM runs locally (Qwen3 8B on Ollama on the project's server) and can be swapped through configuration for any OpenAI-compatible server.
 8. Each step reports its progress to the user interface; the job can be cancelled.
 
-**Outputs.**
+**Outputs:**
 - Clip proposals, each with a title, a reason, a score, its source intervals, its text and its warnings, in status *proposed*.
 - The discarded candidates, each with the reason it was discarded.
 - An audit log entry for each proposed clip, with its reason, the model and the prompt versions (FR18).
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - 100% of proposed clips have at least one reason.
 - When no clip is found, the page says so, and whether the subject is the reason.
 
 ### FR11 – Verifiable Traceability and Context Loss Warnings
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must keep a verifiable link between every proposed clip and its exact source intervals in the original recording, and warn whenever joining non-consecutive parts may change the speaker's meaning.
+**Description:** The platform must keep a verifiable link between every proposed clip and its exact source intervals in the original recording, and warn whenever joining non-consecutive parts may change the speaker's meaning.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. Each candidate is turned into exact source intervals, from the first word of its first sentence to the last word of its last sentence.
 2. Clips always start and end on sentence boundaries. When a clip is outside the requested duration, sentences are added or removed to fit it, and the clip gets a `duration_adjusted` warning.
 3. A clip that joins non-consecutive parts of the original (at most 3 parts) gets a `context_loss` warning.
 4. Candidates are discarded, with their reason, when they point to unknown sentences, are too short or too long, quote text that is not in the transcript (fabricated quote), or duplicate another clip.
 
-**Outputs.** Each clip's source intervals (start and end times in the original), with the transcript text of each part and its warnings.
+**Outputs:** Each clip's source intervals (start and end times in the original), with the transcript text of each part and its warnings.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Each clip can be played interval by interval and opened at its exact moment in the original recording.
 - A clip that joins non-consecutive parts always shows a context loss warning.
 
@@ -250,143 +256,147 @@ Not in the MVP; kept on the roadmap.
 
 ### FR12 – Hybrid Timeline and Synchronized Transcript Video Editing
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must provide an editing workspace that combines the transcript with the video, so that users can cut and trim clips through the text, without traditional video editing software.
+**Description:** The platform must provide an editing workspace that combines the transcript with the video, so that users can cut and trim clips through the text, without traditional video editing software.
 
-**Implemented in the MVP.**
+**Done in the MVP:**
 - The transcript is shown next to the player, word by word and grouped by speaker; the word being spoken is highlighted, and clicking a word (or pressing Enter) seeks the video to it.
 - The transcript can be used with the keyboard only: one Tab stop, with the arrow keys moving between words.
 - Each clip proposal plays only its source intervals, stopping each part within ±100 ms.
 
-**Not yet implemented.** The clip editor: changing a clip's boundaries, removing or reordering its parts through the transcript or a timeline, with a preview. The clip validation (FR11) is already reusable by it.
+**Not yet implemented:** The clip editor: changing a clip's boundaries, removing or reordering its parts through the transcript or a timeline, with a preview. The clip validation (FR11) is already reusable by it.
 
 ### FR13 – Visual Confidence Scoring and Uncertainty Highlighting
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must highlight the parts of the transcript that the AI models are less certain about, to guide human review.
+**Description:** The platform must highlight the parts of the transcript that the AI models are less certain about, to guide human review.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. Words with a confidence below a configurable threshold (0.5 by default) are underlined in the transcript.
 2. The user can correct any word (F2 or double-click); the correction changes only its text and is recorded in the audit log (FR18). Corrected words are used in later subtitles and exports.
 
-**Outputs.** Transcript with highlighted low-confidence words and the user's corrections.
+**Outputs:** Transcript with highlighted low-confidence words and the user's corrections.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Every word below the threshold is visibly marked, and can be corrected in place.
 
-**Not yet implemented.** Confidence indicators for speaker attributions and for summaries.
+**Not yet implemented:** Confidence indicators for speaker attributions and for summaries.
 
 ### FR14 – Automated Visual Reframing and Multi-Subject Adaptation
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must adapt clips between horizontal 16:9 and vertical 9:16 formats, keeping the active speaker or the slides in frame.
+**Description:** The platform must adapt clips between horizontal 16:9 and vertical 9:16 formats, keeping the active speaker or the slides in frame.
 
-**Implemented in the MVP.** Every approved clip is rendered in both 16:9 and 9:16, with a centre crop (FR17).
+**Done in the MVP:** Every approved clip is rendered in both 16:9 and 9:16, with a centre crop (FR17).
 
-**Not yet implemented.** Detecting and following the active speaker or the slides.
+**Not yet implemented:** Detecting and following the active speaker or the slides.
 
 ### FR15 – Explicit Human Approval and Hallucination Prevention
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must require explicit human approval before any clip is rendered or exported, ensure that subtitles match the speech verbatim and prevent AI models from fabricating quotes or misrepresenting speakers.
+**Description:** The platform must require explicit human approval before any clip is rendered or exported, ensure that subtitles match the speech verbatim and prevent AI models from fabricating quotes or misrepresenting speakers.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. Every clip starts as *proposed*. The user plays it, checks it in the original, and approves or rejects it; each decision is recorded in the audit log (FR18).
 2. Only approved clips can be rendered or exported; the API refuses the others.
 3. When a clip stops being approved, its rendered files are deleted.
 4. Clip text and subtitles always come from the transcript's own words, never from the LLM; candidates that quote words not in the transcript are discarded (FR11).
 
-**Outputs.** Clips in status *approved* or *rejected*.
+**Outputs:** Clips in status *approved* or *rejected*.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - No clip is rendered or exported without the user's approval.
 - Subtitles contain exactly the transcript's words for the clip's intervals.
+
+**Not yet implemented:** Approving a clip inside the clip editor, which depends on the editor (FR12). Approval on the proposals page is Done.
 
 ## Module 6: Textual Synthesis, Motion Overlays and Media Rendering
 
 ### FR16 – AI Metadata Generation with Provenance Tagging
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must generate suggested titles, descriptions and topic tags for each approved clip, and mark machine-generated text in a way that distinguishes it from verified human speech.
+**Description:** The platform must generate suggested titles, descriptions and topic tags for each approved clip, and mark machine-generated text in a way that distinguishes it from verified human speech.
 
-**Implemented in the MVP.**
+**Done in the MVP:**
 - Each clip proposal has an AI-generated title and reason, shown as such in the interface.
 - The exported `metadata.json` marks in a machine-readable way what is AI-generated (`ai_generated`, `generated_fields`), with the LLM provider, the model and the prompt versions.
 
-**Not yet implemented.** Generating a description and hashtags for publication.
+**Not yet implemented:** Generating a description and hashtags for publication.
 
 ### FR17 – Audiovisual Rendering with Visual Effects and Dynamic Subtitles
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must render final clips by joining the video cuts, reframing them and adding synchronized subtitles, into files ready for social networks.
+**Description:** The platform must render final clips by joining the video cuts, reframing them and adding synchronized subtitles, into files ready for social networks.
 
-**Inputs.** An approved clip (FR15), its source intervals, the project's subtitle style and the words of the transcript.
+**Inputs:** An approved clip (FR15), its source intervals, the project's subtitle style and the words of the transcript.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. The user approves a clip; the API queues a render job, and a render worker processes it asynchronously.
 2. The worker cuts the parts of the original and joins them into one H.264/AAC MP4 file for each format, 16:9 and 9:16 (centre crop), in a single decoding pass. Each part is padded slightly and gets a 10 ms audio fade at both ends, so cuts are clean.
 3. When the project has a subtitle style (classic, bold, boxed or minimal), the subtitles are burned into the video, word for word, with each cue shown only during its time.
 4. The files are stored in object storage; the user plays them and downloads them through signed temporary links. A file without burned-in subtitles plays with the clip's WebVTT subtitles as a separate track.
 
-**Outputs.** One MP4 file per format for each approved clip, with or without burned-in subtitles.
+**Outputs:** One MP4 file per format for each approved clip, with or without burned-in subtitles.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - The rendered clip contains exactly its source intervals, in order, with audio and video in sync.
 - Burned-in subtitles appear only while their words are spoken.
 
-**Not yet implemented.** Visual effects: speaker lower thirds, zoom cuts, progress bars and word highlighting.
+**Not yet implemented:** Visual effects: speaker lower thirds, zoom cuts and word highlighting.
 
 ## Module 7: Export Packaging and Editorial Accountability
 
 ### FR18 – Audit Logging and Editorial Decision Tracking
 
-:::tip[Status: Implemented]
+:::tip[Status: Done]
 :::
 
-**Description.** The platform must keep an append-only, chronological audit trail of every AI recommendation and every user change, to guarantee accountability and allow the final clip to be verified against the original recording.
+**Description:** The platform must keep an append-only, chronological audit trail of every AI recommendation and every user change, to guarantee accountability and allow the final clip to be verified against the original recording.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. Each recorded action is written in the same database transaction as the change it records: project creation, documents, ingestion, transcription, word corrections and speaker names (with the old and new value), each proposed clip with its reason and model, approvals and rejections, renders, cancellations and deletion.
 2. Each entry says who made it: the user, the AI or the system. Entries cannot be edited or deleted one by one.
 3. The project's owner can browse its history, oldest entry first, a page at a time, on the project's History page.
 4. Entries are kept for 12 months and then deleted by a periodic sweep; licence and editorial entries are kept when a project is deleted.
 
-**Outputs.** The project's history, with when, who and what for each action.
+**Outputs:** The project's history, with when, who and what for each action.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - 100% of AI-proposed clips have an audit entry with their reason and source.
 - Every user change to a transcript or a clip has an audit entry.
 
+**Not yet implemented:** Administration view 
+
 ### FR19 – Export Packaging and Media Distribution Across Platforms
 
-:::warning[Status: Partially implemented]
+:::warning[Status: Partial]
 :::
 
-**Description.** The platform must provide the means to download approved clips with everything needed to publish them.
+**Description:** The platform must provide the means to download approved clips with everything needed to publish them.
 
-**Processing pipeline and business rules.**
+**Processing pipeline and business rules:**
 1. The Export page lists only the approved clips; a clip whose files are not ready shows its render progress.
 2. For each clip, the user downloads the 16:9 and 9:16 MP4 files, a WebVTT subtitle file and a `metadata.json` file, through signed temporary links.
 3. The WebVTT and the metadata are rebuilt on every export, so corrected words are exported corrected.
 4. `metadata.json` holds the clip's source intervals with their text and where each one plays in the MP4, the AI marking (FR16), the approval and the licence.
 5. The page shows a notice about political advertising and electoral periods, and the AI marking.
 
-**Outputs.** For each approved clip: two MP4 files, a WebVTT file and a `metadata.json` file.
+**Outputs:** For each approved clip: two MP4 files, a WebVTT file and a `metadata.json` file.
 
-**Acceptance criteria.**
+**Acceptance criteria:**
 - Only approved and rendered clips can be exported.
 - The exported subtitles match the clip's words in the current transcript.
 
-**Not yet implemented.** Presets for each social network, batch download and direct publishing to external platforms.
+**Not yet implemented:** Presets for each social network, batch download and direct publishing to external platforms.

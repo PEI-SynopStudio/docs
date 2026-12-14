@@ -5,31 +5,68 @@ sidebar_position: 3
 
 
 ## Overview
-![Domain Model](/images/SynopStudio_DomainModel.jpeg)
+![Domain Model](/images/synopstudio_DomainModel.png)
 *Figure 1: SynopStudio Domain Model*
 
 
-The domain model centers on a **Project** as the aggregate root, owned by a **User**. Each project contains a **MediaAsset**, which containing an **AudioTrack** and a **Transcript**. **Transcripts** are decomposed into **TranscriptSegments** attributed to **Speakers**, and organized into **Topics**. **Documents** provide auxiliary context and produce a **Keyword** lexicon.
+The domain model centers on a **Project** as the aggregate root, owned by a **User**. A user signs in through **AuthSessions** and receives **Notifications**. Each project has its **MediaAssets**, imported through **UploadSessions**, each with an **AudioTrack** and a **Transcript**. **Transcripts** are decomposed into **TranscriptSegments** and **TranscriptWords**, attributed to **TranscriptSpeakers**, and organized into **Topics**. **Clips** are proposed from a transcript, each with exact source intervals, and an approved clip has a **ClipRender** with its video files. Every asynchronous task is a **Job**. **ProjectDocuments** provide auxiliary context, and the **AuditLog** records every AI recommendation and user change.
+
+:::tip[Implemented and planned]
+- **Implemented:** every entity in the diagram except those listed below.
+- **Planned:** the **Keyword** lexicon and the `extractedText` and `isIndexed` attributes of **ProjectDocument**. Context documents are already stored, but their text is not extracted yet (FR03, FR06).
+:::
+
+Identifiers are UUIDs. The database stores object-storage keys (`...Key`), not URLs; signed temporary links are generated when needed. The **AuditLog** has no foreign key to the project, so its licence and editorial records are kept for 12 months after the project is deleted.
 
 
 ## Components
 
-**User:** userId, email, name, createdAt, (Optional) institution
+### Accounts
 
-**Project:** projectId, title, author, Speakers, recordingDate, licenseType, copyrightNotice, status, createdAt, uploadedAt
+**User:** userId, subject, email, name, ageGroup, isAdmin, emailNotifications, createdAt, updatedAt
 
-**Document:** documentId, filename, fileType, extractedText, uploadedAt, isIndexed
+**AuthSession:** sessionId, tokenHash, ipAddress, userAgent, expiresAt, idpSessionId, authenticatedAt, createdAt
 
-**Keyword:** keyword, term, category, weight
+### Projects
 
-**MediaAsset:** assetId, sourceType, sourceUrl, format, codec, duration, resolution, proxyUrl, status, title, startTime, endTime, aspectRatio, captionsUrl, relevanceScore, highlightScore, renderStatus
+**Project:** projectId, ownerId, title, author, speakers, recordingDate, licenseType, copyrightNotice, licenceConfirmed, authorshipConfirmed, description, aspectRatio, language, captionStyle, status, createdAt, updatedAt
 
-**Speaker:** speakerId, label, voiceProfile, confidence
+**ProjectDocument:** documentId, fileName, fileType, contentType, sizeBytes, storageKey, extractedText (planned), isIndexed (planned), createdAt
 
-**Topic:** topicId, label, summary, startTime, endTime
+**Keyword** (planned): keywordId, term, category, weight
 
-**AudioTrack:** audioId, sampleRate, channels, format, waveformUrl
+### Media
 
-**Transcript:** transcriptId, language, fullText, wordTimestamps, generatedAt
+**MediaAsset:** assetId, sourceType, sourceUrl, fileName, container, videoCodec, audioCodec, sizeBytes, durationSeconds, width, height, frameRate, isVfr, sampleRate, channels, timeStartSeconds, timeEndSeconds, aspectRatio, status, sourceKey, proxyKey, keyframesKey, createdAt, updatedAt
 
-**TranscriptSegment:** segmentId, startTime, endTime, text, confidence, speakerId
+**AudioTrack:** audioId, sampleRate, channels, format, storageKey, waveformKey, createdAt
+
+**UploadSession:** uploadId, fileName, contentType, sizeBytes, chunkSize, totalChunks, storageUploadId, expiresAt, createdAt
+
+### Jobs
+
+**Job:** jobId, jobType, status, step, progress, attempt, errorCode, errorMessage, parameters, output, startedAt, finishedAt
+
+### Transcripts
+
+**Transcript:** transcriptId, language, modelName, alignmentModelName, timeOffsetSeconds, storageKey, aiGenerated, wordCount, diarizationStatus, diarizationModelName, speakerCount, createdAt
+
+**TranscriptSegment:** segmentId, position, startSeconds, endSeconds, text, confidence
+
+**TranscriptWord:** wordId, position, text, startSeconds, endSeconds, confidence, aligned, speaker
+
+**TranscriptSpeaker:** speakerId, label, name, position, wordCount
+
+### Clip generation
+
+**Topic:** topicId, position, title, summary, startSeconds, endSeconds, firstSentence, lastSentence, firstWord, lastWord, aiGenerated, llmProvider, llmModel, promptVersion
+
+**Clip:** clipId, status, position, title, rationale, intervals, durationSeconds, warnings, score, aiGenerated, llmProvider, llmModel, promptVersions, reviewedAt
+
+**ClipRender:** renderId, intervals, parts, files, renderedAt
+
+### Notifications and audit
+
+**Notification:** notificationId, jobType, outcome, clipPosition, readAt, emailStatus, emailAttempts, createdAt
+
+**AuditLog:** entryId, actorHash, action, details, createdAt

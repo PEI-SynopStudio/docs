@@ -99,11 +99,13 @@ They use **PyAV**, which bundles the FFmpeg libraries, to inspect, decode and en
 
 Each Worker consumes its jobs from the Message Broker, reads and writes media in the Object Storage, and publishes its events back to the broker.
 
-### LLM Server (Ollama + Qwen)
+### LLM Provider (Local and Remote)
 
-The LLM Server is **Ollama**, which loads the open language model **Qwen3 8B** (`qwen3:8b`) and serves it inside the system.
-Only the Clip Proposal worker calls it, over HTTP.
-The model can be changed through configuration only, without changing the code.
+The LLM Provider is the language model used by the Clip Proposal worker, the only component that calls it.
+The worker talks to it through a single interface, and the provider is chosen by configuration only (environment variables and a configuration file), without changing the code.
+
+- **Local (default)**: **Ollama** loads the open language model **Qwen3:8B** (`qwen3:8b`) and serves it inside the system, over HTTP.
+- **Remote**: any **OpenAI-compatible** API, reached over HTTPS and authenticated with an **API key** read from the environment.
 
 ### External Services
 
