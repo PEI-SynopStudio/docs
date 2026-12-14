@@ -10,89 +10,105 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <PdfViewer
   title="Development Diagram"
-  src={useBaseUrl("/files/SynopStudio_developmentdiagram.drawio.pdf")}
+  src={useBaseUrl("/files/synopstudio_developmentdiagram.drawio.pdf")}
   downloadName="SynopStudio_developmentdiagram.drawio.pdf"
 />
 
-The system has two fundamental aspects: an interactive side, where users register projects, review transcripts, edit clips and approve results, and a compute-intensive side, where long-form videos of up to four hours are ingested, transcribed, segmented, summarised and rendered. 
-The architecture keeps these two aspects separate. The Backend handles requests and business rules, and delegates the heavy processing to a set of specialised Workers through a Message Broker. 
+The system has two fundamental aspects: an interactive side, where users register projects, review transcripts, edit clips and approve results, and a compute-intensive side, where long-form videos of up to four hours are ingested, transcribed, segmented, summarised and rendered.
+The architecture keeps these two aspects separate. The Backend handles requests and business rules, and delegates the heavy processing to a set of specialised Workers through a Message Broker.
 This keeps the interface responsive while long jobs run in the background, as required by the non-functional requirements.
 
-The Frontend and the Reverse Proxy sit outside the Docker environment. 
-Everything else (Identity Provider, Backend, Message Broker, Workers and the persistence layer) runs inside it, so the whole server side can be deployed and reproduced consistently. 
-Third-party services (email, video sources and AI models) are outside the system boundary and are reached only through the Backend.
+Every component runs as a Docker container defined in a single `docker-compose.yml`, so the same stack starts on a developer laptop and on the project's virtual machine.
+The Reverse Proxy is the only entry point. Third-party services (Google, video sources and an SMTP server) are outside the system boundary, and each one is reached only by the component that uses it.
+The language model runs inside the system, so no transcript leaves the machine.
+
+:::tip[Implemented and planned]
+The MVP (Milestone 4) implements every component of the diagram except four, which are planned:
+
+- **Implemented:** Frontend, Reverse Proxy, Identity Provider (with Google sign-in), Backend (API, WebSockets and the Projects, Media and Upload, Transcripts, Clips, Notifications, Audit Log and Auth modules), Message Broker, the Ingestion, Speech, Clip Proposal and Rendering workers, the LLM Server, the Relational Database and the Object Storage.
+- **Planned:** the **Document Parsing** worker (FR03), the **Reframing** worker (FR14; rendering currently uses a centre crop for 9:16), the **Editing** module (clip editor, FR12) and the **Segments** module (scenes, interventions and semantic search, FR07 and FR08; topic segmentation already exists inside Clips).
+:::
 
 ## Components
 
 ### Frontend (React + TypeScript)
 
-The Frontend is a web application built with **React** and **TypeScript**, and the only part of the system the user interacts with. 
-It communicates with the system through the Reverse Proxy, using HTTP requests for the REST API and a WebSocket connection to receive real-time notifications. 
+The Frontend is a web application built with **React** and **TypeScript**, and the only part of the system the user interacts with.
+It communicates with the system through the Reverse Proxy, using HTTP requests for the REST API and WebSocket connections to follow job progress and receive notifications in real time.
 
 ### Reverse Proxy (Traefik)
 
-The Reverse Proxy, built with **Traefik**, connects the Frontend to the Backend and redirects the user's login to the Identity Provider. 
+The Reverse Proxy, built with **Traefik**, is the only entry point of the system, over HTTPS.
+It routes the Frontend and the API, sends the user's login to the Identity Provider and serves the signed temporary links to the media in the Object Storage.
 
 ### Identity Provider (Keycloak)
 
-User authentication is handled by the Identity Provider (**Keycloak**), so the platform does not store credentials or implement login logic itself. 
-When a user logs in, the Reverse Proxy redirects the request to the Identity Provider, which authenticates the user and returns a token. 
-The Frontend then sends this token with every request, and the Backend validates it against Keycloak. 
-
+User authentication is handled by the Identity Provider (**Keycloak**), so the platform does not store passwords or implement login logic itself.
+When a user logs in, the Reverse Proxy sends the browser to Keycloak, which authenticates the user, directly or through **Google sign-in**.
+The Backend verifies the identity token against Keycloak and then opens its own session in an `HttpOnly` cookie, so no token ever reaches the browser.
+Keycloak also protects accounts against brute-force attacks.
 
 ### Backend (FastAPI + Python)
 
-The Backend is the core of the system, built with **Python** and **FastAPI**. 
+The Backend is the core of the system, built with **Python** and **FastAPI**.
 It has three components: API, Business Logic and WebSockets.
 
-- **API.** Contains the REST routers that receive the HTTP requests from the Reverse Proxy, validate the input and the token, and invoke the Business Logic services. The endpoints are documented with OpenAPI/Swagger.
+- **API.** Contains the REST routers that receive the HTTP requests from the Reverse Proxy, check the session and the project's owner, validate the input and invoke the Business Logic services. The endpoints are documented with OpenAPI/Swagger.
 - **Business Logic.**
-  - *Projects*: project data, metadata, licences and copyright, and project state.
-  - *Media and Upload*: upload sessions, links and auxiliary documents.
-  - *Transcripts*: synchronised transcripts and speakers.
-  - *Segments*: topic segmentation.
-  - *Clips*: summarisation settings and clip proposals.
-  - *Editing*: timeline and edited transcripts.
-- **WebSockets.** When the Business Logic triggers an event, the WebSocket component notifies the user in real time.
+  - *Projects*: project data, licences and copyright, the confirmations required before processing, and project state.
+  - *Media and Upload*: resumable chunked uploads, link imports and auxiliary documents.
+  - *Transcripts*: word-level transcripts, speakers, word corrections and speaker names.
+  - *Clips*: clip settings, topics, clip proposals, approval, rendering and export.
+  - *Notifications*: a notification for every job that finishes, with optional email.
+  - *Audit Log*: an append-only record of every AI recommendation and every user change.
+  - *Auth*: sessions, sign-out and account deletion.
+  - *Editing*: timeline and clip editor.
+  - *Segments*: scenes, interventions and semantic search.
+- **WebSockets.** When a job changes, the Business Logic triggers an event and the WebSocket component pushes it to the user in real time, as well as every new notification.
 
-The Backend enforces the business rules of the platform, such as blocking the processing pipeline until licence and authorship are confirmed, and keeping every clip traceable to its original position in the source recording. 
-It publishes jobs to the Message Broker, consumes the results published by the Workers and persists them. It also stores data in the Relational Database and the Object Storage, sends notifications by email and exchanges events and data with the external services.
+The Backend enforces the business rules of the platform, such as blocking the processing pipeline until licence and authorship are confirmed, and keeping every clip traceable to its exact intervals in the source recording.
+It publishes jobs to the Message Broker, consumes the events published by the Workers and persists them. It stores data in the Relational Database and uploads and exports in the Object Storage, and sends the optional notification emails over SMTP.
 
 ### Persistence Layer (PostgreSQL and SeaweedFS)
 
 The persistence layer has two components: a relational database and an object storage.
 
-- **Relational Database** (**PostgreSQL**): stores project data, metadata, licences and copyright, transcripts and segments.
-- **Object Storage** (**SeaweedFS**): stores the larger media assets, such as the original videos, audio, clips and auxiliary documents.
+- **Relational Database** (**PostgreSQL**): stores users, projects, licences and copyright, jobs, transcripts, topics, clips, notifications and the audit log.
+- **Object Storage** (**SeaweedFS**): stores the larger files, such as the original videos, audio, proxies, waveforms, full transcripts, rendered clips and auxiliary documents, encrypted at rest.
 
-The Backend reads from and writes to both components, while the Workers only access the Object Storage, through the S3 protocol. 
-This prevents large files from travelling through the Message Broker or the API.
+The Backend reads from and writes to both components, while the Workers only access the Object Storage, through the S3 protocol, and never the database.
+This prevents large files from travelling through the Message Broker or the API, and keeps the database owned by a single service.
 
 ### Message Broker (RabbitMQ)
 
-The Message Broker, built with **RabbitMQ**, manages the task queues and decouples the Backend from the Workers. 
-The Backend publishes a job as an AMQP message and a Worker consumes it. When a stage finishes, the Worker publishes its result through AMQP, and the Backend consumes it and updates the project state. 
+The Message Broker, built with **RabbitMQ**, manages the job queues and decouples the Backend from the Workers.
+The Backend publishes each job as an AMQP message to the queue of its type, and a Worker consumes it. While it works, the Worker publishes its progress and its result through AMQP, and the Backend consumes them and updates the job and the project.
+The broker also carries job cancellations to every Worker and the queue of notification emails.
 
-### Workers (Python, Whisper and FFmpeg)
+### Workers (Python, PyAV, faster-whisper)
 
-The Workers are independent processing modules. 
-They are built with **Python**, and use **FFmpeg** to encode and decode media and **FFprobe** to check file integrity.
+The Workers are independent processing modules built with **Python**.
+They use **PyAV**, which bundles the FFmpeg libraries, to inspect, decode and encode media.
 
-- **Ingestion**: checks the integrity of the video, extracts the audio and generates a proxy video.
-- **Document Parsing**: extracts text and domain terminology (keywords and acronyms) from the auxiliary documents.
-- **Audio and Speech**: uses **Whisper** to produce synchronised transcripts and identifies who is speaking in each segment.
-- **AI and Summarization**: segments the content and generates summaries according to the user's settings.
-- **Highlight Scoring**: scores the candidate segments and records the rationale for each proposal.
-- **Video Rendering and Reframing**: reframes the video according to the user's settings and renders the final clips with subtitles.
+- **Ingestion**: downloads authorised links with **yt-dlp** or receives the upload, checks the integrity of the video, extracts the audio and generates a proxy video and a waveform.
+- **Speech**: uses **faster-whisper** to produce word-level transcripts and **pyannote** to identify who is speaking.
+- **Clip Proposal**: segments the transcript into topics with a summary of each one and proposes, validates, rates and ranks clips according to the user's settings, using the LLM Server.
+- **Rendering**: cuts the approved clips into 16:9 and 9:16 videos with burned-in subtitles.
+- **Document Parsing**: extracts text and domain terminology from the auxiliary documents.
+- **Reframing**: reframes the video automatically for vertical formats.
 
-Each Worker consumes its jobs from the Message Broker, reads and writes media in the Object Storage, and publishes its results back to the broker. 
+Each Worker consumes its jobs from the Message Broker, reads and writes media in the Object Storage, and publishes its events back to the broker.
 
-### External API
+### LLM Server (Ollama + Qwen)
 
-This block contains the third-party services used by the system.
+The LLM Server is **Ollama**, which loads the open language model **Qwen3 8B** (`qwen3:8b`) and serves it inside the system.
+Only the Clip Proposal worker calls it, over HTTP.
+The model can be changed through configuration only, without changing the code.
 
-- **Email**: sends notifications to the user, such as job completion or failure.
-- **Video Sources**: authorised video platforms from which a video can be imported through a link.
-- **AI Models**: external AI models that help process the content.
+### External Services
 
-The Backend is the integration point with these services: it sends notifications by email and exchanges events and data with the video platforms and the AI models.
+This block contains the third-party services used by the system. Each one is reached only by the component that needs it.
+
+- **Google**: used by the Identity Provider for Google sign-in.
+- **Video Sources**: authorised video platforms from which the Ingestion worker downloads a video through a link, with yt-dlp.
+- **Email**: an SMTP server through which the Backend sends the optional notification emails, such as a finished transcription or clip generation.
