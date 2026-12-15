@@ -361,6 +361,12 @@ a.card:hover {
   margin-top: 3rem;
 }
 
+/* M4 interface screenshots: a border so the white screens stand out from the page */
+.docs-doc-id-milestones\/milestone4\/interface .theme-doc-markdown img {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+
 /* --- Footer: follows the theme --- */
 .footer {
   --ifm-footer-color: var(--muted);

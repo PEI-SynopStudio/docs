@@ -1,0 +1,185 @@
+---
+title: Interface
+sidebar_position: 2
+description: Screenshots of the SynopStudio MVP interface
+---
+
+This page shows the main screens of the SynopStudio MVP, in the order a Content Creator meets them: from the landing page to the export of an approved clip. Each screenshot has a numbered caption and a short description, and lists the requirements and user stories it covers.
+
+## Landing page
+
+![Landing page with the headline, the Get started and Log in buttons and an example of clips taken from a long video](/images/ms4/initial_page.png)
+
+*Figure 1 – Landing page.*
+
+![How it works section with the three steps: upload the video, find the moments and export vertical clips](/images/ms4/how_it_works.png)
+
+*Figure 2 – "How it works" section of the landing page.*
+
+The landing page explains the product in one sentence and in three steps, and leads to the sign-up and log-in pages.
+
+## Sign-up and log-in
+
+![Create account page with the minimum age notice, the Continue to create account button and Sign up with Google](/images/ms4/pre_create_account.png)
+
+*Figure 3 – Create account page.*
+
+![Registration form with email, password, name and age confirmation](/images/ms4/create_account_page.png)
+
+*Figure 4 – Registration form on the SynopStudio sign-in page.*
+
+![Log in page with the Continue to log in button and Continue with Google](/images/ms4/pre_login_page.png)
+
+*Figure 5 – Log in page.*
+
+![Sign in form with email and password, and Sign in with Google](/images/ms4/login_page.png)
+
+*Figure 6 – Sign-in form.*
+
+Accounts are handled by the Identity Provider. Users can register with an email and password or with their Google account. Before continuing, the app links to the Terms and Conditions and the Privacy Policy. Users must be at least 13, and users aged 13 to 17 confirm that a parent or guardian has authorised them.
+
+## Projects
+
+![Projects page with two project cards, a status filter and a search field](/images/ms4/projects_page.png)
+
+*Figure 7 – Projects page.*
+
+The Projects page lists the user's projects with the number of clips, the creation date and the processing status. Projects can be filtered by status and searched by title.
+
+## New project
+
+![New Project form with the Upload file option selected, the drop area and the title, description and spoken language fields](/images/ms4/new_project1.png)
+
+*Figure 8 – New project: uploading a video file.*
+
+![New Project form with the Video link option selected and a notice about authorised videos](/images/ms4/new_project4.png)
+
+*Figure 9 – New project: importing a video from a link.*
+
+![Authorship and licence fields, the two confirmations and the choice of clip format](/images/ms4/new_project2.png)
+
+*Figure 10 – New project: authorship, licence and format.*
+
+![Subtitle style options, the supporting materials area and the Create Project button](/images/ms4/new_project3.png)
+
+*Figure 11 – New project: subtitles and supporting materials.*
+
+The video is either uploaded from the computer (MP4, MOV, MKV, WebM or AVI, up to 20 GB and 4 hours) or imported from a public or unlisted YouTube or Vimeo link. Before the video is processed, the user fills in the author, speakers, recording date, licence and copyright notice, and confirms both the licence and the authorship: **Create Project** stays disabled until then. The user also chooses the clip format, whether to add subtitles, and their style. Supporting materials (slides, reports or notes) can be attached; using them to correct the transcript is planned (FR03, FR06).
+
+**Covers:** FR01, FR02, FR17 · US01, US02, US03, US04, US08, US28
+
+## Import and transcription
+
+![Project page while the video is being downloaded from the link, at 5%](/images/ms4/project_importing1.png)
+
+*Figure 12 – Video import in progress: downloading from the link.*
+
+![Project page while the preview video is being generated, at 76%](/images/ms4/project_importing2.png)
+
+*Figure 13 – Video import in progress: generating the preview video.*
+
+![Project page with the imported video, its waveform and a notice that there is no transcript yet](/images/ms4/video_imported.png)
+
+*Figure 14 – Project page after the video is imported.*
+
+![Projects page with the new project in the Transcribing status](/images/ms4/project_page_transcribing.png)
+
+*Figure 15 – Projects page while the new project is being transcribed.*
+
+![Projects page with all three projects in the Transcribed status](/images/ms4/project_page_transcribed.png)
+
+*Figure 16 – Projects page after the transcription.*
+
+![Project page with the video and the transcript, split by speaker and with timestamps](/images/ms4/video_transcribed.png)
+
+*Figure 17 – Project page with the transcript.*
+
+The import and the transcription run on the server, so the user can leave the page while they wait; the progress bar shows each step. The project page keeps the authorship and licence details with the video. When the transcript is ready, it shows every passage with its timestamp and speaker, and each speaker can be renamed. The transcript is marked as AI-generated.
+
+**Covers:** FR02, FR04, FR05 · US04, US06, US09, US10, US11
+
+## Generating clips
+
+![Generate clips form with the duration presets, the shortest and longest duration, and the subject and audience fields](/images/ms4/generate_clip1.png)
+
+*Figure 18 – Generate clips: duration and focus.*
+
+![Generate clips form with the format choice and the Generate clips button](/images/ms4/generate_clip2.png)
+
+*Figure 19 – Generate clips: format.*
+
+Before the AI proposes clips, the user sets the duration of each clip, an optional subject and audience, and the format (vertical 9:16 or landscape 16:9). Clips always start and end on whole sentences.
+
+**Covers:** FR09 · US15
+
+## Clip proposals
+
+![Clip proposal with its title, scores, the reason it was chosen, the interval of the original and the Play clip, Edit, Reject and Approve buttons](/images/ms4/clip_proposal.png)
+
+*Figure 20 – Clip proposal waiting for review.*
+
+![Approved clip while its video files are being rendered, at 17%](/images/ms4/clip_accepted.png)
+
+*Figure 21 – Approved clip while its video files are rendered.*
+
+![Approved clip with its 16:9 and 9:16 video files ready to watch and download](/images/ms4/clip_accepted_created.png)
+
+*Figure 22 – Approved clip with its 16:9 and 9:16 video files.*
+
+Each proposal shows an AI-generated title, a score, the reason it was chosen and the interval of the original video it comes from, with the transcript of that interval. The user can play the clip, see it in the original, edit, reject or approve it. Nothing is rendered before the user approves it: approving a clip creates its 16:9 and 9:16 video files with subtitles.
+
+**Covers:** FR10, FR11, FR15, FR16, FR17 · US16, US17, US18, US24, US27, US28
+
+## Export
+
+![Export page with a notice about political advertising rules and the downloads of the approved clip](/images/ms4/export_page.png)
+
+*Figure 23 – Export page.*
+
+The Export page lists the approved clips. Each one can be downloaded as a 16:9 video, a 9:16 video, a subtitle file (WebVTT) and a `metadata.json` file, which says where each part comes from in the original and marks the AI-generated text. Before publishing, the user is reminded of the rules on political advertising and election periods.
+
+**Covers:** FR11, FR16, FR19 · US27, US29
+
+## Notifications
+
+![Notifications page with the list of finished jobs, newest first](/images/ms4/notification_page.png)
+
+*Figure 24 – Notifications page.*
+
+The bell shows when a job finishes: a video import, a transcript, clip proposals or a clip's video files. Notifications can be marked as read and deleted.
+
+**Covers:** US06
+
+## Settings
+
+![Settings page with the profile, notification, session and project sections](/images/ms4/settings_page1.png)
+
+*Figure 25 – Settings: profile, notifications, session and projects.*
+
+![Settings page with the projects list and the Delete account section](/images/ms4/settings_page2.png)
+
+*Figure 26 – Settings: deleting projects and the account.*
+
+In Settings, the user can open the account page to change their profile, choose to get an email when a job finishes, log out on this device or on all devices, and delete a project or the whole account with all its data.
+
+**Covers:** US34
+
+{/*
+  TEMPLATE: how to add another screenshot
+  1. Save the image in static/images/ms4/ (lowercase, no spaces).
+  2. Copy the block below, take it out of this comment and fill it in.
+  3. Keep the figures numbered in order (Figure 1, Figure 2, ...).
+
+  Use a Markdown image (![...](/images/...)), not <img>: Docusaurus adds the baseUrl (/docs/) itself.
+  The image must exist, or the build fails.
+
+## <Screen name>
+
+![<Short description of the screen>](/images/ms4/<file>.png)
+
+*Figure N – <Caption: what the screenshot shows>.*
+
+<One or two sentences: what the user can do on this screen and what to look at.>
+
+**Covers:** FRxx · USxx
+*/}
